@@ -1,0 +1,7 @@
+name: bench_quadrant
+description: quadrant_server benchmark target (uses the published package, unmodified).
+publish_to: none
+environment:
+  sdk: ">=3.0.0 <4.0.0"
+dependencies:
+  quadrant_server: 2.7.1

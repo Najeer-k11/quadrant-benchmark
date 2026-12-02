@@ -1,0 +1,104 @@
+name: Benchmark
+
+on:
+  workflow_dispatch:
+    inputs:
+      runs:
+        description: Measured runs per cell
+        default: "3"
+      duration:
+        description: Seconds per measured run
+        default: "6"
+      warmup:
+        description: Seconds of discarded warm-up per cell
+        default: "3"
+      concurrency:
+        description: Concurrency levels
+        default: "10,50,100,250,500"
+      only:
+        description: Framework ids (comma-separated, empty = all)
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: benchmark
+  cancel-in-progress: false
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    env:
+      LABEL: gha-${{ github.run_id }}
+    defaults:
+      run:
+        working-directory: benchmark
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: stable
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: benchmark/servers/gin/go.mod
+          cache: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - uses: astral-sh/setup-uv@v10
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.5"
+          tools: composer
+          extensions: mbstring, intl, pdo_sqlite
+
+      - name: Machine
+        run: nproc; lscpu; free -h; uname -a
+
+      - name: Install tools
+        run: ./scripts/install_tools.sh
+
+      - name: Build servers
+        run: ./scripts/build_all.sh
+
+      - name: Benchmark
+        run: |
+          ulimit -n 65535
+          args=(--runs "${{ inputs.runs }}" --duration "${{ inputs.duration }}" --warmup "${{ inputs.warmup }}" --concurrency "${{ inputs.concurrency }}")
+          if [ -n "${{ inputs.only }}" ]; then args+=(--only "${{ inputs.only }}"); fi
+          N=$(nproc); H=$((N/2))
+          python3 runner/run.py --label "$LABEL" --server-cpus "0-$((H-1))" --loader-cpus "$H-$((N-1))" "${args[@]}"
+
+      - name: Aggregate and report
+        if: always()
+        run: |
+          python3 runner/aggregate.py "$LABEL"
+          python3 runner/report.py "$LABEL"
+          cat reports/REPORT.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Render video
+        if: always()
+        run: ./scripts/render_video.sh
+
+      - name: Upload artifacts
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: benchmark-${{ github.run_id }}
+          path: |
+            benchmark/results
+            benchmark/reports
+            benchmark/animation/out/benchmark.mp4
+
+      - name: Commit results
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f results reports animation/out/benchmark.mp4 animation/public/benchmark.json || true
+          git commit -m "Benchmark results: $LABEL" || exit 0
+          git pull --rebase
+          git push

@@ -1,0 +1,33 @@
+# Local clone of the framework source used for inspection
+_src/
+
+# Tools and build outputs
+benchmark/.tools/
+benchmark/servers/.cargo-target/
+benchmark/servers/quadrant/server
+benchmark/servers/quadrant/.dart_tool/
+benchmark/servers/gin/server
+benchmark/servers/fastify/node_modules/
+benchmark/servers/fastapi/.venv/
+benchmark/servers/laravel/frankenphp
+benchmark/animation/node_modules/
+benchmark/animation/out/
+benchmark/animation/public/benchmark.json
+__pycache__/
+
+# Results are committed by CI; local test runs are not
+benchmark/results/
+benchmark/reports/
+
+# AI assistant files
+CLAUDE.md
+CLAUDE.local.md
+.claude/
+AGENTS.md
+GEMINI.md
+.gemini/
+.cursor/
+.cursorrules
+.windsurfrules
+.aider*
+.github/copilot-instructions.md

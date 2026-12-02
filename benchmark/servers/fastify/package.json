@@ -1,0 +1,9 @@
+{
+  "name": "bench-fastify",
+  "private": true,
+  "type": "module",
+  "main": "server.js",
+  "dependencies": {
+    "fastify": "^5.12.8"
+  }
+}
