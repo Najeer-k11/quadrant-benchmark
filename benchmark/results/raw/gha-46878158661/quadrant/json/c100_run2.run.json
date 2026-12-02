@@ -1,0 +1,147 @@
+{
+ "framework": "quadrant",
+ "scenario": "json",
+ "concurrency": 100,
+ "run": 2,
+ "started_at": "2026-12-02T12:14:29+00:00",
+ "oha_cmd": [
+  "taskset",
+  "-c",
+  "2,3",
+  "/home/runner/work/quadrant-benchmark/quadrant-benchmark/benchmark/.tools/bin/oha",
+  "-z",
+  "6s",
+  "-c",
+  "100",
+  "-w",
+  "--disable-compression",
+  "--no-tui",
+  "--output-format",
+  "json",
+  "-m",
+  "GET",
+  "http://127.0.0.1:8080/json"
+ ],
+ "oha_exit": 0,
+ "duration_s": 6.004073243,
+ "wall_s": 6.148151318000032,
+ "requests_attempted": 549065,
+ "responses": 549065,
+ "success_2xx": 549065,
+ "non_2xx": 0,
+ "transport_errors": 0,
+ "error_pct": 0.0,
+ "rps": 91448.75116907364,
+ "status_codes": {
+  "200": 549065
+ },
+ "error_kinds": {},
+ "latency_ms": {
+  "min": 0.202154,
+  "avg": 1.09205321183831,
+  "p50": 0.90273,
+  "p90": 1.514201,
+  "p95": 1.596436,
+  "p99": 1.994795,
+  "p999": 3.543989,
+  "max": 5.813879999999999
+ },
+ "bytes_per_response": 27,
+ "server_alive_after": true,
+ "loader_cpu_pct": 127.52825352630592,
+ "resources": {
+  "cpu_pct": 193.47435747209346,
+  "cpu_pct_of_budget": 96.73717873604673,
+  "mem_pss_peak_mb": 48.5966796875,
+  "mem_pss_avg_mb": 48.471354166666664,
+  "mem_rss_peak_mb": 50.4921875,
+  "processes_max": 1,
+  "server_cpu_mhz_avg": null,
+  "samples": [
+   {
+    "pss_mb": 48.5927734375,
+    "rss_mb": 50.46875,
+    "processes": 1,
+    "t": 0.517,
+    "mhz": null
+   },
+   {
+    "pss_mb": 48.5966796875,
+    "rss_mb": 50.48046875,
+    "processes": 1,
+    "t": 1.03,
+    "mhz": null
+   },
+   {
+    "pss_mb": 48.5966796875,
+    "rss_mb": 50.484375,
+    "processes": 1,
+    "t": 1.545,
+    "mhz": null
+   },
+   {
+    "pss_mb": 48.5966796875,
+    "rss_mb": 50.484375,
+    "processes": 1,
+    "t": 2.054,
+    "mhz": null
+   },
+   {
+    "pss_mb": 48.5966796875,
+    "rss_mb": 50.484375,
+    "processes": 1,
+    "t": 2.566,
+    "mhz": null
+   },
+   {
+    "pss_mb": 48.5966796875,
+    "rss_mb": 50.48828125,
+    "processes": 1,
+    "t": 3.078,
+    "mhz": null
+   },
+   {
+    "pss_mb": 48.0966796875,
+    "rss_mb": 49.99609375,
+    "processes": 1,
+    "t": 3.587,
+    "mhz": null
+   },
+   {
+    "pss_mb": 48.5966796875,
+    "rss_mb": 50.47265625,
+    "processes": 1,
+    "t": 4.097,
+    "mhz": null
+   },
+   {
+    "pss_mb": 48.0966796875,
+    "rss_mb": 50.09375,
+    "processes": 1,
+    "t": 4.61,
+    "mhz": null
+   },
+   {
+    "pss_mb": 48.5966796875,
+    "rss_mb": 50.47265625,
+    "processes": 1,
+    "t": 5.124,
+    "mhz": null
+   },
+   {
+    "pss_mb": 48.0966796875,
+    "rss_mb": 49.984375,
+    "processes": 1,
+    "t": 5.636,
+    "mhz": null
+   },
+   {
+    "pss_mb": 48.5966796875,
+    "rss_mb": 50.4921875,
+    "processes": 1,
+    "t": 6.144,
+    "mhz": null
+   }
+  ]
+ }
+}

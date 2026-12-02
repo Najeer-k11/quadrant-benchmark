@@ -1,0 +1,86 @@
+{
+  "timestamp_utc": "2026-12-02T12:11:15+00:00",
+  "machine": {
+    "host": "GitHub Actions hosted runner (shared VM)",
+    "runner_image": "ubuntu26 20261122.9.1",
+    "cpu": "AMD EPYC 9V45 96-Core Processor",
+    "logical_cpus": 4,
+    "topology": "CPU CORE MAXMHZ\n  0    0      -\n  1    0      -\n  2    1      -\n  3    1      -",
+    "memory_gb": 15.6,
+    "kernel": "7.0.0-1020-azure",
+    "os": "Ubuntu 26.04.1 LTS",
+    "cpu_governor": null,
+    "platform_profile": null,
+    "power_source": null,
+    "somaxconn": "4096",
+    "nofile_limit": "65535"
+  },
+  "runtimes": {
+    "dart": "Dart SDK version: 3.14.2 (stable) (Tue Dec 1 00:07:37 2026 -0800) on \"linux_x64\"",
+    "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "go": null,
+    "node": "v26.13.1",
+    "python": "Python 3.14.4",
+    "php_cli": "8.5.13",
+    "frankenphp": "FrankenPHP v1.14.0 PHP 8.6.0 Caddy v2.11.9 h1:bhZtcRKQOq0fuLvEgCdPYvUxXyGn9kzjG4lh2332DTE=",
+    "oha": "oha 1.17.0"
+  },
+  "packages": {
+    "quadrant_server": "2.7.1",
+    "axum": "0.8.9",
+    "tokio": "1.54.1",
+    "rocket": "0.5.4",
+    "gin": "1.12.0",
+    "fastify": "5.12.8",
+    "fastapi": "0.165.0",
+    "uvicorn": "0.55.0",
+    "starlette": "1.10.0",
+    "laravel/framework": "v13.45.0",
+    "laravel/octane": "v2.26.0"
+  },
+  "config": {
+    "server_cpus": "0-1",
+    "loader_cpus": "2-3",
+    "workers_per_server": 2,
+    "concurrency": [
+      10,
+      50,
+      100,
+      250,
+      500
+    ],
+    "runs": 3,
+    "duration_s": 6,
+    "warmup_s": 3,
+    "cooldown_s": 1.0,
+    "load_generator": "oha closed-loop, HTTP/1.1 keep-alive, -w (in-flight requests at the deadline are awaited, not counted as errors)",
+    "frameworks": {
+      "quadrant": "dart compile exe; QuadrantCluster with 2 isolates; ServerEngine.quadrant",
+      "quadrant_dartio": "dart compile exe; QuadrantCluster with 2 isolates; default ServerEngine.dartIo",
+      "axum": "cargo --release (lto=fat, codegen-units=1); tokio multi-thread, 2 worker threads",
+      "rocket": "cargo --release (lto=fat, codegen-units=1); release profile, 2 workers, logging off",
+      "gin": "go build; gin.ReleaseMode, gin.New() + Recovery, GOMAXPROCS=2",
+      "fastify": "node:cluster with 2 workers, logger off",
+      "fastapi": "uvicorn --workers 2 --loop uvloop --http httptools --no-access-log",
+      "laravel": "APP_ENV=production, APP_DEBUG=false, optimize (config/route/event cache), composer --no-dev --classmap-authoritative; Octane + FrankenPHP worker mode, 2 workers, --max-requests=500 (Octane default)"
+    }
+  },
+  "frameworks": [
+    "quadrant",
+    "quadrant_dartio",
+    "axum",
+    "rocket",
+    "gin",
+    "fastify",
+    "fastapi",
+    "laravel"
+  ],
+  "scenarios": [
+    "plaintext",
+    "json",
+    "params",
+    "query",
+    "body",
+    "middleware"
+  ]
+}
