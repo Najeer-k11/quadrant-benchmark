@@ -308,18 +308,15 @@ CPU %: 100 = one logical CPU; the server budget is 2 logical CPUs (200%). Memory
 
 ## Limitations
 
-- **Shared cloud VM (when run on GitHub Actions).** Hosted runners are virtual machines on shared hardware:
+- **Shared cloud VM.** GitHub Actions hosted runners are virtual machines on shared hardware:
   vCPUs may be hyperthread siblings of other tenants, so expect more run-to-run noise (see the CV columns)
   and lower absolute numbers than on dedicated hardware. All frameworks were measured in the same job on
   the same VM, so they are comparable with each other, not with results from other machines.
 - **Loopback, single machine.** Client and server share one CPU package, memory bus, kernel network stack and
   thermal budget. Results show relative framework overhead, not network-bound production throughput.
-- **Laptop CPU.** Hybrid P/E cores, `powersave` governor, turbo and thermal throttling are not controllable
-  without root. The average server-CPU clock is recorded per run (`server_cpu_mhz` in the CSVs). Frameworks are
-  measured sequentially, so slow drift (temperature, background activity) is not randomised away.
 - **Load-generator headroom.** oha is a closed-loop generator; for the fastest servers at low concurrency the
   client round-trip, not the server, can be the limit (see "Max load-generator CPU %"; the generator had
-  1200% available). Latency is closed-loop, so it is not corrected for coordinated omission.
+  200% available). Latency is closed-loop, so it is not corrected for coordinated omission.
 - **Hello-world workloads.** No database, no I/O, tiny payloads: this measures framework and runtime overhead.
   Real applications are usually dominated by their own work.
 - **Idiomatic, not identical, internals.** Middleware uses each framework's native mechanism (see SPEC.md):
@@ -330,8 +327,9 @@ CPU %: 100 = one logical CPU; the server budget is 2 logical CPUs (200%). Memory
   FrankenPHP worker threads under Octane, which recycles each worker after 500 requests (Octane's default).
   Laravel is served by the PHP embedded in FrankenPHP, not the system PHP CLI.
 - **HTTP/1.1 only, no TLS.**
-- 4 workers per server is a deliberate choice so the generator has 3× the server's CPUs; absolute numbers on
-  more cores will be higher, and rankings between frameworks that scale differently could change.
+- **Small CPU budget.** 2 workers per server on 2 CPUs, with 2 CPUs for the load
+  generator (the same number of CPUs as the server). Absolute numbers on more cores will be higher, and rankings between frameworks
+  that scale differently could change.
 
 ## Reproduce
 

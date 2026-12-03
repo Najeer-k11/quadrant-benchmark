@@ -21,6 +21,14 @@ def ms(v):
     return f"{v:.3f}" if v < 1 else f"{v:.2f}" if v < 100 else f"{v:.0f}"
 
 
+def cpu_count(spec):
+    cpus = set()
+    for part in str(spec).split(","):
+        a, _, b = part.partition("-")
+        cpus.update(range(int(a), int(b or a) + 1))
+    return len(cpus)
+
+
 def table(head, rows, align=None):
     align = align or ["l"] + ["r"] * (len(head) - 1)
     sep = ["---:" if a == "r" else "---" for a in align]
@@ -159,7 +167,7 @@ def main():
                      n(f["summary"]["mem_peak_pss_mb"], 1), n(max(loader) if loader else None)])
     w(table(["Framework", "CPU % min", "CPU % median", "CPU % max", "Idle PSS MB", "Peak PSS MB",
              "Max load-generator CPU %"], rows))
-    loader_cap = len(cfg["loader_cpus"].split(",")) and None
+    server_n, loader_n = cpu_count(cfg["server_cpus"]), cpu_count(cfg["loader_cpus"])
 
     # ── Environment ──
     m, rt, pk = env["machine"], env["runtimes"], env["packages"]
@@ -183,7 +191,22 @@ def main():
     w(table(["Framework", "How it was run"], [[fws[f]["name"], fws[f]["mode"]] for f in order], ["l", "l"]))
 
     # ── Methodology & limitations ──
-    w("""
+    if m.get("host", "").startswith("GitHub Actions"):
+        host_limitation = """- **Shared cloud VM.** GitHub Actions hosted runners are virtual machines on shared hardware:
+  vCPUs may be hyperthread siblings of other tenants, so expect more run-to-run noise (see the CV columns)
+  and lower absolute numbers than on dedicated hardware. All frameworks were measured in the same job on
+  the same VM, so they are comparable with each other, not with results from other machines.
+"""
+    else:
+        host_limitation = """- **Local machine.** CPU frequency scaling, turbo and thermal throttling are not controlled (governor and
+  platform profile are listed under Environment). The average server-CPU clock is recorded per run
+  (`server_cpu_mhz` in the CSVs). Frameworks are measured sequentially, so slow drift (temperature,
+  background activity) is not randomised away.
+"""
+    ratio = loader_n / server_n
+    loader_ratio = ("the same number of CPUs as the server" if ratio == 1
+                    else f"{ratio:g}× the server's CPUs")
+    w(f"""
 ## Methodology
 
 - All servers run on the same machine, one at a time; only one server process tree exists during its runs.
@@ -199,18 +222,11 @@ def main():
 
 ## Limitations
 
-- **Shared cloud VM (when run on GitHub Actions).** Hosted runners are virtual machines on shared hardware:
-  vCPUs may be hyperthread siblings of other tenants, so expect more run-to-run noise (see the CV columns)
-  and lower absolute numbers than on dedicated hardware. All frameworks were measured in the same job on
-  the same VM, so they are comparable with each other, not with results from other machines.
-- **Loopback, single machine.** Client and server share one CPU package, memory bus, kernel network stack and
+{host_limitation}- **Loopback, single machine.** Client and server share one CPU package, memory bus, kernel network stack and
   thermal budget. Results show relative framework overhead, not network-bound production throughput.
-- **Laptop CPU.** Hybrid P/E cores, `powersave` governor, turbo and thermal throttling are not controllable
-  without root. The average server-CPU clock is recorded per run (`server_cpu_mhz` in the CSVs). Frameworks are
-  measured sequentially, so slow drift (temperature, background activity) is not randomised away.
 - **Load-generator headroom.** oha is a closed-loop generator; for the fastest servers at low concurrency the
   client round-trip, not the server, can be the limit (see "Max load-generator CPU %"; the generator had
-  1200% available). Latency is closed-loop, so it is not corrected for coordinated omission.
+  {loader_n * 100}% available). Latency is closed-loop, so it is not corrected for coordinated omission.
 - **Hello-world workloads.** No database, no I/O, tiny payloads: this measures framework and runtime overhead.
   Real applications are usually dominated by their own work.
 - **Idiomatic, not identical, internals.** Middleware uses each framework's native mechanism (see SPEC.md):
@@ -221,8 +237,9 @@ def main():
   FrankenPHP worker threads under Octane, which recycles each worker after 500 requests (Octane's default).
   Laravel is served by the PHP embedded in FrankenPHP, not the system PHP CLI.
 - **HTTP/1.1 only, no TLS.**
-- 4 workers per server is a deliberate choice so the generator has 3× the server's CPUs; absolute numbers on
-  more cores will be higher, and rankings between frameworks that scale differently could change.
+- **Small CPU budget.** {server_n} workers per server on {server_n} CPUs, with {loader_n} CPUs for the load
+  generator ({loader_ratio}). Absolute numbers on more cores will be higher, and rankings between frameworks
+  that scale differently could change.
 
 ## Reproduce
 

@@ -370,7 +370,7 @@ def environment(args):
         "runtimes": {
             "dart": sh("dart --version 2>&1"),
             "rustc": sh("rustc --version"),
-            "go": sh(f"{go} version"),
+            "go": sh(f"{go} version") if go.exists() else sh("go version"),
             "node": sh("node --version"),
             "python": sh(f"{py} --version"),
             "php_cli": sh("php -r 'echo PHP_VERSION;'"),
